@@ -13,6 +13,7 @@ import { MonitoringConstruct } from '../constructs/monitoring.js';
 export interface MixcraftStackProps extends StackProps {
   environment: string;
   domainName: string;
+  hostedZoneId: string;
   clerkPublishableKey: string;
   enableSpotify: boolean;
   appleTeamIdParameterName: string;
@@ -34,10 +35,12 @@ export class MixcraftStack extends Stack {
     const apiDomainName = `api.${props.domainName}`;
     const mcpDomainName = `mcp.${props.domainName}`;
 
-    // DNS: look up existing hosted zone
-    const hostedZone = route53.HostedZone.fromLookup(this, 'HostedZone', {
-      domainName: props.domainName,
-    });
+    // DNS: existing hosted zone, by ID so synth needs no AWS sign-in
+    const hostedZone = route53.HostedZone.fromHostedZoneAttributes(
+      this,
+      'HostedZone',
+      { hostedZoneId: props.hostedZoneId, zoneName: props.domainName },
+    );
 
     // ACM certificate for apex + wildcard, DNS-validated
     const certificate = new certificatemanager.Certificate(
