@@ -14,6 +14,7 @@ type ConfigTab = 'claude-ai' | 'claude-code-cli' | 'claude-desktop';
 export default function Dashboard() {
   const config = useAppConfig();
   const enableSpotify = config?.enableSpotify ?? false;
+  const mcpUrl = config?.mcpUrl ?? '';
   const { isAuthorized, isLoading: appleMusicLoading, error: appleMusicError, authorize, unauthorize } = useAppleMusic();
   const [connectingApple, setConnectingApple] = useState(false);
   const { services, isLoading: servicesLoading, refresh: refreshServices, disconnect } = useServices();
@@ -230,8 +231,8 @@ export default function Dashboard() {
                   </div>
                   <div className="copyable-field">
                     <span className="copyable-field-label">Remote MCP server URL</span>
-                    <code className="copyable-field-value">https://mcp.mixcraft.app/mcp</code>
-                    <button className="btn btn-secondary btn-sm" onClick={() => handleCopyField('url', 'https://mcp.mixcraft.app/mcp')}>
+                    <code className="copyable-field-value">{mcpUrl}</code>
+                    <button className="btn btn-secondary btn-sm" disabled={!mcpUrl} onClick={() => handleCopyField('url', mcpUrl)}>
                       {copiedField === 'url' ? 'Copied!' : 'Copy'}
                     </button>
                   </div>

@@ -20,7 +20,11 @@ walks through it.
 ## Prerequisites
 
 - AWS account with `cdk bootstrap` already run
-- A domain in Route 53 (e.g. `your.domain`)
+- A domain in Route 53 (e.g. `your.domain`), and the ID of its hosted zone.
+  Find the ID in the Route 53 console under **Hosted zones**, or with
+  `aws route53 list-hosted-zones-by-name --dns-name your.domain`. Use the part
+  after `/hostedzone/`, such as `Z0123456789ABCDEFGHIJ`. The command lists
+  zones starting from that name, so check that `Name` is your domain.
 - Node 20+, pnpm 9+
 - A Clerk account (`https://clerk.com`) and a tenant configured for your domain — Step 2 lists the parameters you need to seed
 - Optional, only if you want Spotify: a Spotify dev app (see below)
@@ -74,6 +78,11 @@ pnpm -r build
 
 ## Step 4: Deploy
 
+Pass your domain and its hosted zone ID together. `packages/infra/cdk.json`
+holds the ones for `mixcraft.app`, so the stack stops if you pass your own
+domain without its zone ID. If you edit `cdk.json` instead of passing them each
+time, change both: nothing checks that pair for you.
+
 ### Apple Music only (matches hosted mixcraft.app)
 
 ```bash
@@ -81,6 +90,7 @@ cd packages/infra
 AWS_PROFILE=<your-profile> npx cdk deploy --all \
   -c environment=dev \
   -c domainName=your.domain \
+  -c hostedZoneId=<your-hosted-zone-id> \
   -c clerkPublishableKey=pk_live_...
 ```
 
@@ -91,6 +101,7 @@ cd packages/infra
 AWS_PROFILE=<your-profile> npx cdk deploy --all \
   -c environment=dev \
   -c domainName=your.domain \
+  -c hostedZoneId=<your-hosted-zone-id> \
   -c clerkPublishableKey=pk_live_... \
   -c enableSpotify=true
 ```
@@ -135,6 +146,12 @@ Two alarms watch MCP sign-in, and they point at different culprits:
 
 ## Caveats
 
+- **Two steps on the setup page still belong to mixcraft.app.** The OAuth
+  Client ID it shows is the hosted site's, so use the ID of an OAuth
+  application in your own Clerk tenant instead. The steps for Claude Code and
+  Claude Desktop run the `mixcraft-app` command, which always connects to
+  `mcp.mixcraft.app`: don't use them with your own install, because they would
+  send your API key there. Connect Claude with your own MCP address instead.
 - **Spotify allowlist is hard-capped.** If you outgrow your dev app's user
   cap, you'd need to apply for Spotify's extended quota mode. Approval is
   not guaranteed and is the entire reason hosted `mixcraft.app` is

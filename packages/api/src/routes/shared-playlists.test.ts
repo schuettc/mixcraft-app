@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 process.env.SHARED_PLAYLISTS_TABLE_NAME = 'test-shared-playlists-table';
 
@@ -223,6 +223,34 @@ describe('listSharedPlaylists', () => {
     expect(body.items[1].shareId).toBe('older');
     expect(body.items[1].shareUrl).toBe('https://mixcraft.app/share/older');
   });
+});
+
+describe('share links', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  // The CDK sets PORTAL_URL to https://<domainName>; the first row is the hosted site.
+  it.each(['https://mixcraft.app', 'https://music.example.org'])(
+    'uses PORTAL_URL %s for a made and a listed playlist',
+    async (portalUrl) => {
+      vi.stubEnv('PORTAL_URL', portalUrl);
+      vi.mocked(ddbDocClient.send)
+        .mockResolvedValueOnce({ Count: 0 } as any)
+        .mockResolvedValueOnce({} as any)
+        .mockResolvedValueOnce({ Items: [{ shareId: 'listed' }] } as any);
+
+      const made = JSON.parse((await createSharedPlaylist('user-123', validInput)).body);
+      const listed = JSON.parse((await listSharedPlaylists('user-123')).body);
+
+      expect(made.shareUrl).toBe(`${portalUrl}/share/${made.shareId}`);
+      expect(listed.items[0].shareUrl).toBe(`${portalUrl}/share/listed`);
+    },
+  );
 });
 
 describe('deleteSharedPlaylist', () => {

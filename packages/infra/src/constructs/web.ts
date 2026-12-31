@@ -125,6 +125,7 @@ export class PortalConstruct extends Construct {
    */
   deployContent(
     portalApiUrl: string,
+    mcpUrl: string,
     clerkPublishableKey: string,
     enableSpotify: boolean,
   ) {
@@ -133,6 +134,7 @@ export class PortalConstruct extends Construct {
         s3deploy.Source.asset('../web/dist'),
         s3deploy.Source.jsonData('config.json', {
           portalApiUrl,
+          mcpUrl,
           clerkPublishableKey,
           enableSpotify,
         }),

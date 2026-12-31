@@ -1,4 +1,5 @@
 {
   "portalApiUrl": "https://api.mixcraft.app",
+  "mcpUrl": "https://mcp.mixcraft.app/mcp",
   "clerkPublishableKey": "pk_test_c2F2aW5nLXR1bmEtNDcuY2xlcmsuYWNjb3VudHMuZGV2JA"
 }

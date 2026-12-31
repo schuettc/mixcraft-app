@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import 'dotenv/config';
+import { readFileSync } from 'fs';
 import * as cdk from 'aws-cdk-lib';
 import { MixcraftStack } from './stacks/mixcraft-stack.js';
 
@@ -16,6 +17,23 @@ const clerkPublishableKey =
   (app.node.tryGetContext('clerkPublishableKey') as string) || '';
 const domainName =
   (app.node.tryGetContext('domainName') as string) || 'mixcraft.app';
+// No lookup: the zone's ID is a value, so synth needs no AWS sign-in.
+const hostedZoneId = app.node.tryGetContext('hostedZoneId') as string | undefined;
+if (!hostedZoneId) {
+  throw new Error(
+    `Missing CDK context "hostedZoneId": pass -c hostedZoneId=<id>, the ID of the Route 53 hosted zone for ${domainName}.`,
+  );
+}
+// cdk.json holds one site's domain and zone. Passing another domain without its
+// zone would otherwise put that domain's records in the wrong zone.
+const { context: defaults } = JSON.parse(
+  readFileSync(new URL('../cdk.json', import.meta.url), 'utf8'),
+) as { context: { domainName?: string; hostedZoneId?: string } };
+if (domainName !== defaults.domainName && hostedZoneId === defaults.hostedZoneId) {
+  throw new Error(
+    `CDK context "hostedZoneId" is still the zone for ${defaults.domainName}: pass -c hostedZoneId=<id>, the ID of the Route 53 hosted zone for ${domainName}.`,
+  );
+}
 const clerkOauthAuthorizeUrl =
   (app.node.tryGetContext('clerkOauthAuthorizeUrl') as string) ||
   `https://clerk.${domainName}/oauth/authorize`;
@@ -39,6 +57,7 @@ new MixcraftStack(app, `Mixcraft-${environment}`, {
   },
   environment,
   domainName,
+  hostedZoneId,
   clerkPublishableKey,
   enableSpotify,
   appleTeamIdParameterName: `/mixcraft/${environment}/apple-team-id`,
