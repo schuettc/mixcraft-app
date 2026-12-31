@@ -28,6 +28,11 @@ interface CreateShareInput {
   conversationSummary?: string;
 }
 
+function shareUrl(shareId: string): string {
+  const portalUrl = process.env.PORTAL_URL || 'https://mixcraft.app';
+  return `${portalUrl}/share/${shareId}`;
+}
+
 function generateShareId(): string {
   // 21 URL-safe characters, ~126 bits of entropy
   const bytes = crypto.randomBytes(16);
@@ -109,7 +114,7 @@ export async function createSharedPlaylist(
     statusCode: 201,
     body: JSON.stringify({
       shareId,
-      shareUrl: `https://mixcraft.app/share/${shareId}`,
+      shareUrl: shareUrl(shareId),
       createdAt: now,
     }),
   };
@@ -168,7 +173,7 @@ export async function listSharedPlaylists(
 
   const items = (result.Items ?? []).map((item) => ({
     shareId: item['shareId'] as string,
-    shareUrl: `https://mixcraft.app/share/${item['shareId']}`,
+    shareUrl: shareUrl(item['shareId'] as string),
     title: item['title'] as string,
     service: item['service'] as string,
     trackCount: item['trackCount'] as number,
