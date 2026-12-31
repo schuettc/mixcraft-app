@@ -8,6 +8,19 @@ import Setup from './pages/Setup';
 import Dashboard from './pages/Dashboard';
 import SharePage from './pages/SharePage';
 
+// Sign-in may send people to the page's own domain, names under it (Clerk's
+// OAuth pages are at clerk.<domain>), and Clerk's development addresses. The
+// scheme check keeps out javascript: addresses, which can carry any hostname.
+function isAllowedRedirect(url: URL): boolean {
+  const { protocol, hostname } = window.location;
+  if (url.protocol !== 'https:' && url.protocol !== protocol) return false;
+  return (
+    url.hostname === hostname ||
+    url.hostname.endsWith(`.${hostname}`) ||
+    url.hostname.endsWith('.clerk.accounts.dev')
+  );
+}
+
 function OAuthRedirectHandler() {
   const { isSignedIn } = useAuth();
   const [searchParams] = useSearchParams();
@@ -16,8 +29,7 @@ function OAuthRedirectHandler() {
   useEffect(() => {
     if (isSignedIn && redirectUrl) {
       try {
-        const url = new URL(redirectUrl);
-        if (url.hostname.endsWith('.mixcraft.app') || url.hostname.endsWith('.clerk.accounts.dev')) {
+        if (isAllowedRedirect(new URL(redirectUrl))) {
           window.location.href = redirectUrl;
         }
       } catch {
