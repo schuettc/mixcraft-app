@@ -136,6 +136,7 @@ export class MixcraftStack extends Stack {
     // Deploy portal content with runtime config.json
     portal.deployContent(
       portalApi.apiUrl,
+      `https://${mcpDomainName}/mcp`,
       props.clerkPublishableKey,
       props.enableSpotify,
     );
